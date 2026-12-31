@@ -3089,15 +3089,17 @@ def ultron_diagnostics(request: Request) -> dict[str, Any]:
     _check(request)
     url, model = _wiring()
     try:
-        auth = _endpoint(BRAIN_MODEL)[1].get("Authorization", "").strip()
+        headers = _endpoint(BRAIN_MODEL)[1]
+        auth = headers.get("Authorization", "").strip()
+        api_key = headers.get("x-api-key", "").strip()
     except Exception:
-        auth = ""
+        auth = api_key = ""
     return {
         "provider": os.environ.get("ULTRON_PROVIDER", "").strip().lower()
         or "omniroute",
         "cloud_url": url,
         "cloud_model": model,
-        "cloud_auth_set": bool(auth) and auth != "Bearer",
+        "cloud_auth_set": (bool(auth) and auth != "Bearer") or bool(api_key),
         "local_url": LOCAL_URL,
         "local_model": LOCAL_MODEL,
         "vision_model": os.environ.get("ULTRON_VISION_MODEL", "").strip() or None,
